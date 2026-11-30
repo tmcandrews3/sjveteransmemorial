@@ -33,57 +33,53 @@ export default function OrderForm() {
   const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('success') !== 'true') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('success') === 'true' || params.get('success') === '1') {
+  setShowSuccess(true);
+  window.history.replaceState({}, '', '/buy-a-brick');
 
-  // Prevent double-send
-  if (sessionStorage.getItem('orderSent')) return;
-  sessionStorage.setItem('orderSent', 'true');
+  // Pull the saved data for emails + Lob
+  const saved = sessionStorage.getItem('savedSponsor');
+  const order = saved ? JSON.parse(saved) : {};
+  order.confirmationNumber = 'AC-543-' + Date.now().toString().slice(-6);
 
-  const saved = sessionStorage.getItem('pendingOrder');
-  if (!saved) return;
-
-  const order = JSON.parse(saved);
-
-  // Send customer email + Lob letter
-  fetch('/api/send-customer-email', {
+  // Send emails
+  fetch('/api/send-order-emails', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(order),
-  });
+  }).catch(console.error);
 
+  // Send to Lob
   fetch('/api/send-lob-letter', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(order),
-  });
+  }).catch(console.error);
 
-  // Clean up and show success
-  sessionStorage.removeItem('pendingOrder');
-  setShowSuccess(true);
-}, []);
+  return;
+}
 
-useEffect(() => {
-  if (sessionStorage.getItem('orderAnother') === 'true') {
-    const saved = sessionStorage.getItem('savedSponsor');
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        setFormData(prev => ({
-          ...prev,
-          customerName: data.customerName || '',
-          phone: data.phone || '',
-          email: data.email || '',
-          address: data.address || '',
-          city: data.city || '',
-          state: data.state || '',
-          zip: data.zip || '',
-        }));
-      } catch (e) {}
+    if (sessionStorage.getItem('orderAnother') === 'true') {
+      const saved = sessionStorage.getItem('savedSponsor');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          setFormData(prev => ({
+            ...prev,
+            customerName: data.customerName || '',
+            phone: data.phone || '',
+            email: data.email || '',
+            address: data.address || '',
+            city: data.city || '',
+            state: data.state || '',
+            zip: data.zip || '',
+          }));
+        } catch (e) {}
+      }
+      sessionStorage.removeItem('orderAnother');
     }
-    sessionStorage.removeItem('orderAnother');
-  }
-}, []);
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -364,9 +360,9 @@ useEffect(() => {
             <div className="flex flex-col sm:flex-row gap-4 mt-6">
               <button
   onClick={() => {
-    sessionStorage.setItem('pendingOrder', JSON.stringify(formData));
+ 
     window.location.href = 'https://givebutter.com/memorial-brick-sales-vdqe3n/?amount=100';
-  }}
+}}
   className="flex-1 bg-[#c43834] text-white py-3 rounded-xl font-medium"
 >
   Continue to GiveButter
