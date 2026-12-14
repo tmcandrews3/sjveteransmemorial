@@ -15,11 +15,20 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
+
+  // Honeypot check – bots fill this, humans leave it empty
+  if (form.website) {
+    // Silently ignore
+    setSubmitted(true); // optional: pretend it succeeded so the bot doesn't retry
+    return;
+  }
+
   const res = await fetch('/api/send-contact', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(form),
   });
+
   if (res.ok) {
     setSubmitted(true);
   } else {
@@ -102,6 +111,17 @@ export default function Contact() {
             <div>
               <label className="block text-sm font-medium mb-1">Message *</label>
               <textarea name="message" required rows={5} value={form.message} onChange={handleChange} className="w-full border border-gray-300 rounded-xl px-4 py-3" />
+            </div>
+            {/* Honeypot - bots fill this, humans don't */}
+            <div style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                type="text"
+                id="website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+              />
             </div>
             <button type="submit" className="w-full bg-[#e04a38] hover:bg-red-700 text-white py-4 rounded-xl font-medium text-lg">
               Submit
