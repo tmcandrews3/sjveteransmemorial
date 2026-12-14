@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 export default function Contact() {
   const [form, setForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
+  name: '',
+  email: '',
+  phone: '',
+  message: '',
+  website: '',   // honeypot
+});
   const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -119,8 +120,11 @@ export default function Contact() {
                 type="text"
                 id="website"
                 name="website"
+                value={form.website}
+                onChange={(e) => setForm({ ...form, website: e.target.value })}
                 tabIndex={-1}
                 autoComplete="off"
+                style={{ position: 'absolute', left: '-9999px' }}
               />
             </div>
             <button type="submit" className="w-full bg-[#e04a38] hover:bg-red-700 text-white py-4 rounded-xl font-medium text-lg">
