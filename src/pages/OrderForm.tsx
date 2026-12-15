@@ -159,7 +159,7 @@ export default function OrderForm() {
               </button>
               <button
                 onClick={() => window.close()}
-                className="w-full bg-gray-200 text-gray-800 px-8 py-3 rounded-xl font-medium"
+                className="w-full bg-[#263b6c] hover:bg-[#1e2f4d] text-white px-8 py-3 rounded-xl font-medium"
               >
                 Done
               </button>
